@@ -5,4 +5,6 @@ Description=Fetch Kingston garbage schedule for Chores
 Type=oneshot
 DynamicUser=yes
 Environment=TZ=America/Toronto
+# RECOLLECT_PLACE=<ReCollect place id of the house>; kept on the server only.
+EnvironmentFile=/etc/quick/garbage.env
 ExecStart=/usr/bin/python3 /opt/quick/apps/chores/garbage.py

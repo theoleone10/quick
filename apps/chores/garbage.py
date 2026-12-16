@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 import datetime
+import os
 import json
 import sys
 import urllib.request
 
 RECOLLECT_URL = (
-    "https://api.recollect.net/api/places/PLACE_ID"
+    "https://api.recollect.net/api/places/{place}"
     "/services/225/events?nomerge=1&hide=reminder_only&after={after}&before={before}&locale=en-US"
 )
 DB_URL = "https://chores.waypass.ca/_quick/api/db/garbage/week"
@@ -42,7 +43,7 @@ def run():
     after = today.isoformat()
     before = (today + datetime.timedelta(days=9)).isoformat()
     req = urllib.request.Request(
-        RECOLLECT_URL.format(after=after, before=before),
+        RECOLLECT_URL.format(place=os.environ["RECOLLECT_PLACE"], after=after, before=before),
         headers={"User-Agent": UA},
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
