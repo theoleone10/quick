@@ -1,0 +1,8 @@
+[Unit]
+Description=Fetch Kingston garbage schedule for Chores
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+Environment=TZ=America/Toronto
+ExecStart=/usr/bin/python3 /opt/quick/apps/chores/garbage.py

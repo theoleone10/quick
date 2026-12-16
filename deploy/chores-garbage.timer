@@ -1,0 +1,9 @@
+[Unit]
+Description=Run Kingston garbage schedule fetch every Tuesday morning
+
+[Timer]
+OnCalendar=Tue *-*-* 07:00:00 America/Toronto
+Persistent=true
+
+[Install]
+WantedBy=timers.target
