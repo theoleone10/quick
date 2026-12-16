@@ -11,11 +11,11 @@ RECOLLECT_URL = (
 DB_URL = "https://chores.waypass.ca/_quick/api/db/garbage/week"
 UA = "chores-garbage/1"
 LABELS = {
-    "garbage": "Garbage",
-    "twogarbage": "Garbage (2 bags)",
-    "greenbin": "Green bin",
-    "bluebox": "Blue box",
-    "greybox": "Grey box",
+    "garbage": "🗑️ Garbage",
+    "twogarbage": "🗑️ Garbage (2 bags)",
+    "greenbin": "🍌 Green bin",
+    "bluebox": "🥫 Blue box",
+    "greybox": "📰 Grey box",
 }
 
 

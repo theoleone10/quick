@@ -59,12 +59,6 @@
   .icon-btn:active { transform: scale(.94); }
   .icon-btn svg { width: 20px; height: 20px; }
 
-  .garbage {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
-    padding: 12px 14px; margin-bottom: 16px; font-size: 15px; font-weight: 600;
-  }
-  .garbage-sub { font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
-
   /* ---------- week strip */
   .week {
     background: var(--card); border: 1px solid var(--line); border-radius: 22px;
@@ -105,6 +99,7 @@
   .t-body { flex: 1; min-width: 0; }
   .t-name { font-weight: 650; font-size: 17px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .t-meta { font-size: 14px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-bins { font-size: 13.5px; font-weight: 600; color: var(--ink); margin-top: 3px; white-space: normal; }
   .check {
     width: 42px; height: 42px; border-radius: 50%; flex: none;
     border: 2px solid var(--line-2); display: grid; place-items: center;
@@ -115,6 +110,7 @@
   .task.done .check { background: var(--c-ink); border-color: var(--c-ink); }
   .task.done .check svg { stroke-dashoffset: 0; }
   .task.done .t-name { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+  .task.done .t-bins { color: var(--muted); }
   .task.done .tile { filter: saturate(.3); opacity: .6; }
   .task.pop .check { animation: pop .38s cubic-bezier(.3, 1.6, .5, 1); }
   .task.pop .check svg { animation: draw .28s .06s ease-out both; }
@@ -531,20 +527,6 @@
 
     const out = [header(title, sub)];
 
-    const g = S.garbage;
-    const todayIso = localIso(new Date());
-    if (g && g.day && g.checked && todayIso >= g.checked && todayIso <= g.day) {
-      const [y, m, d] = g.day.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      const items = (g.items || []).join(", ");
-      const msg = g.day === todayIso
-        ? `Bins go out today: ${items}`
-        : `Bins out for ${WD_LONG[(dt.getDay() + 6) % 7]} ${dt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${items}`;
-      out.push(h("div", { class: "garbage", role: "status" },
-        h("div", {}, msg),
-        g.delayed ? h("div", { class: "garbage-sub" }, "Pushed back from Wednesday because of a holiday.") : null));
-    }
-
     if (!S.people.length) {
       out.push(welcome("Who lives here?", "Add everyone in the house, then the chores. It works out whose turn it is.", "Set up the house"));
       return h("div", {}, out);
@@ -634,6 +616,20 @@
     return `${base} · ${S.byId.get(next).name} is next`;
   }
 
+  function binsLine() {
+    const g = S.garbage;
+    const todayIso = localIso(new Date());
+    if (!(g && g.day && g.checked && todayIso >= g.checked && todayIso <= g.day)) return null;
+    const [y, m, d] = g.day.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const items = (g.items || []).join(", ");
+    const text = (g.day === todayIso
+      ? `Bins out today: ${items}`
+      : `Bins out ${WD_LONG[(dt.getDay() + 6) % 7]} ${dt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${items}`)
+      + (g.delayed ? " (pushed back from Wed for a holiday)" : "");
+    return h("div", { class: "t-bins" }, text);
+  }
+
   function taskCard(c, n, p) {
     const id = doneId(c, n);
     const done = isDone(id);
@@ -645,7 +641,8 @@
       h("div", { class: "tile" }, c.emoji || "✨"),
       h("div", { class: "t-body" },
         h("div", { class: "t-name" }, c.name),
-        h("div", { class: "t-meta" }, metaFor(c, n, p.id))),
+        h("div", { class: "t-meta" }, metaFor(c, n, p.id)),
+        /garbage/i.test(c.name) ? binsLine() : null),
       h("button", {
         class: "check", icon: "check", "aria-pressed": done ? "true" : "false",
         "aria-label": (done ? "Undo " : "Mark done: ") + c.name, onclick: () => toggle(c, n),
